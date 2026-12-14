@@ -20,10 +20,13 @@ class Tools:
     def locate(cls):
         if getattr(sys, "frozen", False):
             folder = Path(sys.executable).parent / "tools"
+            if sys.platform == "darwin":
+                folder = Path(sys.executable).parent.parent / "Helpers"
         else:
             local = Path(__file__).resolve().parents[1] / ".tools"
+            arch = "aarch64" if platform.machine() == "arm64" else platform.machine()
             folder = Path(
-                os.environ.get("DJCAM_TOOLS", local / f"scrcpy-macos-{platform.machine()}-v5.1")
+                os.environ.get("DJCAM_TOOLS", local / f"scrcpy-macos-{arch}-v5.1")
             )
             if not folder.is_dir() and "DJCAM_TOOLS" not in os.environ:
                 return cls(shutil.which("adb") or "", shutil.which("scrcpy") or "")
@@ -59,7 +62,12 @@ class Tools:
         blank.fill(0xFF000000)
         if not blank.save(str(icons / "disconnected.png")):
             raise OSError("Impossible de préparer le fond noir.")
-        source = Path(self.scrcpy).with_name("scrcpy.png") if self.scrcpy else None
+        if sys.platform == "darwin" and getattr(sys, "frozen", False):
+            resources = Path(sys.executable).parent.parent / "Resources"
+            env.insert("SCRCPY_SERVER_PATH", str(resources / "scrcpy-server"))
+            source = resources / "scrcpy.png"
+        else:
+            source = Path(self.scrcpy).with_name("scrcpy.png") if self.scrcpy else None
         if source and source.is_file():
             shutil.copyfile(source, icons / "scrcpy.png")
         env.insert("SCRCPY_ICON_DIR", str(icons))

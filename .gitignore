@@ -7,5 +7,6 @@ build/
 dist/
 *.log*
 DJCam-Windows-x64.zip
+DJCam-macOS-Universal.zip
 .DS_Store
 .ruff_cache/

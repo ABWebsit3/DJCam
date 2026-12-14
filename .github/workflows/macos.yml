@@ -1,0 +1,49 @@
+name: DJ Cam macOS Universal
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'codex/**']
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  universal:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configurer Python sur Apple Silicon
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+          architecture: arm64
+      - name: Vérifier le runner et les architectures
+        run: |
+          test "$(uname -m)" = arm64
+          python -c "import platform; assert platform.machine() == 'arm64'"
+          lipo "$(python -c 'import sys; print(sys.executable)')" -verify_arch arm64 x86_64
+      - name: Installer les dépendances
+        run: 'python -m pip install --only-binary=:all: -r requirements-build.txt'
+      - name: Préparer les outils universels et vérifier les empreintes
+        run: python scripts/macos.py prepare
+      - name: Tester la régie et les outils natifs
+        env:
+          DJCAM_TOOLS: ${{ github.workspace }}/build/mac/tools
+        run: python -m unittest discover -s tests -v
+      - name: Compiler, signer localement et tester le ZIP extrait
+        run: python scripts/macos.py build
+      - name: Publier le ZIP universel
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: DJCam-macOS-Universal.zip
+          archive: false
+          if-no-files-found: error

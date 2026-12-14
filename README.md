@@ -6,6 +6,14 @@ DJ Cam ouvre la caméra d’un téléphone Android relié en USB dans une fenêt
 
 ![Régie DJ Cam sans téléphone connecté, capture de développement sur macOS](docs/regie.png)
 
+## Premier lancement sur Mac
+
+1. Utiliser un Mac **Intel ou Apple Silicon sous macOS 14.4 ou ultérieur**. Télécharger `DJCam-macOS-Universal.zip` dans les artefacts du [workflow macOS](https://github.com/ABWebsit3/DJCam/actions/workflows/macos.yml) ou utiliser la copie construite localement. Extraire l’archive avec le Finder et copier **DJ Cam.app** dans Applications. Python, Qt, scrcpy et ADB sont intégrés.
+2. L’app porte une signature locale ad hoc, sans certificat Developer ID ni notarisation Apple. Si macOS bloque une copie dont la provenance a été vérifiée, suivre la [procédure Apple](https://support.apple.com/fr-fr/102445) dans **Réglages Système → Confidentialité et sécurité → Ouvrir quand même** après le premier essai.
+3. Comme sous Windows, activer le débogage USB du téléphone, le déverrouiller, le relier par un câble de données et autoriser ce Mac. Sur un ordinateur prêté, éviter de mémoriser l’autorisation. Lancer DJ Cam, sélectionner le profil et ouvrir la vidéo.
+4. Autoriser OBS à enregistrer l’écran dans les réglages de confidentialité de macOS, puis redémarrer OBS si demandé. Dans OBS, ajouter la source [Capture d’écran macOS](https://obsproject.com/kb/macos-screen-capture-source), choisir la méthode **Capture de fenêtre** et la fenêtre `DJ Cam - Video OBS` de scrcpy. Masquer le curseur. Laisser la vidéo visible sur un bureau actif. Vérifier la source après chaque reconnexion. Si elle reste noire, sélectionner à nouveau la nouvelle fenêtre.
+5. Capturer le mixeur dans OBS et contrôler le décalage comme sous Windows. Les journaux du Mac restent dans `~/Library/Application Support/DJ Cam/journaux`. Le bouton **Journal** ouvre leur dossier. Pour effacer la copie de l’application sur le Mac prêté, quitter DJ Cam puis mettre l’app à la corbeille. Les journaux et la clé ADB utilisateur sont distincts de l’app.
+
 ## Premier lancement sur Windows
 
 1. Utiliser Windows 10 x64 version 1809 ou ultérieure, ou Windows 11 x64. Télécharger `DJCam-Windows-x64.zip` dans les artefacts d’un [workflow Windows réussi](https://github.com/ABWebsit3/DJCam/actions/workflows/windows.yml).
@@ -16,7 +24,7 @@ DJ Cam ouvre la caméra d’un téléphone Android relié en USB dans une fenêt
 
 Aucune application à installer sur Android. [scrcpy transfère un serveur temporaire](https://github.com/Genymobile/scrcpy/blob/v5.1/doc/develop.md) et l’exécute avec ADB. Le débogage USB est nécessaire. Le flux ne passe pas par le Wi-Fi. Utiliser un seul téléphone USB à la fois.
 
-## Régler OBS
+## Régler OBS sous Windows
 
 1. Dans la scène OBS, ajouter une source **Capture de fenêtre** et choisir `[scrcpy.exe]: DJ Cam - Video OBS`. La fenêtre de régie a un titre différent. Laisser la vidéo ouverte et non minimisée.
 2. Choisir une correspondance stricte sur le titre pour retrouver la fenêtre après une reprise. Désactiver la capture du curseur. Essayer la méthode de capture Windows 10/Windows Graphics Capture si la méthode automatique donne une image noire. Vérifier la [documentation OBS](https://obsproject.com/kb/window-capture-sources).

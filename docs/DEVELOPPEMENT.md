@@ -19,6 +19,18 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python main.py --self-test
 
 Le test des options natives requiert scrcpy 5.1 et ADB 37.0.4. Il est ignoré sans les deux outils. Les tests d’intégration remplacent les commandes par des sous-processus de test. Ils utilisent la boucle Qt réelle pour tester les sorties partielles, les délais, la surveillance et la reprise avec les mêmes arguments. `--self-test` vérifie la présence des outils, initialise l’interface et la ferme. Il n’ouvre pas la caméra.
 
+## Application universelle pour macOS
+
+Le [workflow macOS](../.github/workflows/macos.yml) et la construction locale utilisent un Python 3.14 Universal 2 de python.org, les outils de ligne de commande Apple, PySide6 et PyInstaller. [Qt fixe la cible minimale à macOS 14.4](https://doc.qt.io/qt-6/macos.html). Lancer depuis la racine du projet après l’installation des dépendances.
+
+```sh
+.venv/bin/python scripts/macos.py prepare
+DJCAM_TOOLS="$PWD/build/mac/tools" .venv/bin/python -m unittest discover -s tests -v
+QT_QPA_PLATFORM=offscreen .venv/bin/python scripts/macos.py build
+```
+
+Le script vérifie les empreintes des [deux archives scrcpy](https://github.com/Genymobile/scrcpy/blob/v5.1/doc/macos.md) et de [Google ADB](https://github.com/Genymobile/scrcpy/blob/v5.1/app/deps/adb_macos.sh). Il compare le serveur Android, réunit les exécutables natifs scrcpy avec lipo et utilise la distribution universelle d’ADB. PyInstaller crée directement l’app en mode [universal2](https://pyinstaller.org/en/stable/feature-notes.html#macos-multi-arch-support). L’app se trouve sous `dist/DJ Cam.app`. Les exécutables enfants sont dans Contents/Helpers, les licences et le serveur Android dans Contents/Resources. La signature locale conserve la signature de Google sur ADB. Le script extrait `DJCam-macOS-Universal.zip` avec ditto, vérifie la signature et les deux architectures, puis lance chaque binaire dans l’architecture native du Mac de compilation.
+
 ## Paquet Windows portable
 
 Le [workflow](../.github/workflows/windows.yml) s’exécute sur un runner Windows 2025 x64 pour les envois sur main et les branches codex, les tags commençant par v, les demandes de fusion ou le lancement manuel. Il ne demande aucun secret de projet. Sous Windows, exécuter les mêmes étapes dans PowerShell depuis la racine du dépôt.

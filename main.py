@@ -42,7 +42,8 @@ def main():
     user_data = Path(
         QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
     )
-    base = Path(sys.executable).parent if getattr(sys, "frozen", False) else user_data
+    portable_windows = sys.platform == "win32" and getattr(sys, "frozen", False)
+    base = Path(sys.executable).parent if portable_windows else user_data
     if smoke:
         temp = tempfile.TemporaryDirectory()
         base = Path(temp.name)

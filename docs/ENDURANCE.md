@@ -4,7 +4,7 @@
 
 ## Préparer le poste
 
-Consigner la version de Windows, la carte graphique et son pilote, OBS et sa méthode de capture, la version de DJ Cam, le modèle et la version Android/HyperOS, le port et le câble USB, la température ambiante, la luminosité et la ventilation. Prévoir assez de disque et empêcher la mise en veille automatique du PC durant l’essai. Conserver les protections thermiques du téléphone.
+Consigner la version de Windows ou macOS, le processeur, la carte graphique et son pilote, OBS et sa méthode de capture, la version de DJ Cam, le modèle et la version Android/HyperOS, le port et le câble USB, la température ambiante, la luminosité et la ventilation. Prévoir assez de disque et empêcher la mise en veille automatique de l’ordinateur durant l’essai. Conserver les protections thermiques du téléphone. Sur Mac, vérifier la permission de capture d’OBS et tester la reprise de la fenêtre sur le bureau utilisé pour le set.
 
 1. Tester le ZIP extrait dans un chemin avec espaces sur chaque système cible, idéalement sans Python, ADB, scrcpy ou Qt préinstallés. Démarrer hors connexion Internet. Contrôler le refus d’autorisation USB puis l’acceptation.
 2. Essayer chaque profil deux minutes avec un sujet mobile. Relever les ID proposés, le champ visible, le zoom, les quatre rotations, la cadence stabilisée et les éventuels refus de caméra ou d’encodeur. Tester séparément l’écran du téléphone verrouillé et déverrouillé. Choisir l’état qui préserve la caméra sur cette version de HyperOS.

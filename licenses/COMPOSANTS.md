@@ -1,4 +1,6 @@
-# Composants redistribués dans DJ Cam pour Windows
+# Composants redistribués dans DJ Cam pour Windows et macOS
+
+Sur Mac, les notices sont dans `DJ Cam.app/Contents/Resources/licenses`. Les binaires [scrcpy Intel et Apple Silicon](https://github.com/Genymobile/scrcpy/blob/v5.1/doc/macos.md) sont réunis dans un exécutable universel et les bibliothèques de scrcpy sont liées statiquement ou fournies par le système. La copie d’ADB et sa notice proviennent de [Platform Tools pour macOS](https://dl.google.com/android/repository/platform-tools_r37.0.4-darwin.zip). Les composants WinUSB et les runtimes Microsoft concernent uniquement Windows.
 
 Le paquet fournit les textes de licence et les notices dans ce dossier. Les notices ADB, Python, scrcpy et PyInstaller sont prélevées sur les distributions à la compilation. Les bibliothèques partagées restent dans des fichiers séparés. Les références suivantes identifient les projets et leurs sources.
 

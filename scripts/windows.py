@@ -8,13 +8,11 @@ import sys
 import tempfile
 import traceback
 from hashlib import sha256
-from importlib.metadata import distribution
 from pathlib import Path
-from urllib.request import urlopen
 from zipfile import ZipFile
 
-ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / ".tools"
+from package_common import ROOT, collect_licenses, download
+
 STAGE = ROOT / "build" / "vendor"
 PORTABLE = ROOT / "dist" / "DJCam"
 SCRCPY = "https://github.com/Genymobile/scrcpy/releases/download/v5.1/scrcpy-win64-v5.1.zip"
@@ -37,21 +35,6 @@ TOOLS = {
 } | ADB
 
 
-def download(filename, url, expected):
-    CACHE.mkdir(exist_ok=True)
-    file = CACHE / filename
-    if not file.exists():
-        with urlopen(url, timeout=90) as response:
-            data = response.read()
-        if sha256(data).hexdigest() != expected:
-            raise ValueError(f"Empreinte invalide pour {url}")
-        file.write_bytes(data)
-    if sha256(file.read_bytes()).hexdigest() != expected:
-        raise ValueError(f"Archive locale invalide — {file}")
-    print(f"SHA-256 vérifié · {url}")
-    return file
-
-
 def prepare():
     scrcpy = download("win.zip", SCRCPY, SCRCPY_HASH)
     adb = download("google.zip", GOOGLE, GOOGLE_HASH)
@@ -69,21 +52,6 @@ def prepare():
     shutil.copytree(ROOT / "licenses", licenses, dirs_exist_ok=True)
     (licenses / "adb-NOTICE.txt").write_bytes(notice)
     (licenses / "scrcpy.txt").write_bytes(files["LICENSE.txt"])
-
-
-def collect_licenses():
-    folder = PORTABLE / "licenses"
-    python_license = Path(sys.base_prefix) / "LICENSE.txt"
-    if not python_license.is_file():
-        python_license = Path(os.__file__).parent / "LICENSE.txt"
-    shutil.copyfile(python_license, folder / "Python.txt")
-    for name in ("PyInstaller", "PySide6-Essentials", "shiboken6"):
-        package = distribution(name)
-        for file in package.files:
-            if ".dist-info/licenses/" in str(file):
-                shutil.copyfile(file.locate(), folder / f"{name}-{file.name}")
-    if not (folder / "PyInstaller-COPYING.txt").is_file():
-        raise FileNotFoundError("Licence PyInstaller manquante")
 
 
 def build():
@@ -130,7 +98,7 @@ def build():
         target.parent.mkdir(exist_ok=True)
         shutil.copyfile(STAGE / "tools" / name, target)
     shutil.copytree(STAGE / "licenses", PORTABLE / "licenses")
-    collect_licenses()
+    collect_licenses(PORTABLE / "licenses")
     shutil.copytree(ROOT / "docs", PORTABLE / "docs")
     shutil.copyfile(ROOT / "README.md", PORTABLE / "README.md")
     for name in (
@@ -176,5 +144,7 @@ if __name__ == "__main__":
         if os.environ.get("GITHUB_ACTIONS"):
             line = traceback.extract_tb(exc.__traceback__)[-1].lineno
             message = str(exc).replace("%", "%25").replace("\n", " ").replace("\r", " ")
-            print(f"::error title=Paquet Windows ({args.step})::{type(exc).__name__} ligne {line} — {message}")
+            print(
+                f"::error title=Paquet Windows ({args.step})::{type(exc).__name__} ligne {line} — {message}"
+            )
         raise
