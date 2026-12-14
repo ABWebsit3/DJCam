@@ -1,0 +1,44 @@
+name: DJ Cam Windows x64
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'codex/**']
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configurer Python x64
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+          architecture: x64
+      - name: Installer les dépendances vérifiées
+        run: 'python -m pip install --require-hashes --only-binary=:all: -r windows.lock'
+      - name: Contrôler les distributions officielles de scrcpy et ADB
+        run: python scripts/windows.py prepare
+      - name: Tester la régie et les outils natifs
+        env:
+          DJCAM_TOOLS: ${{ github.workspace }}\build\vendor\tools
+        run: python -m unittest discover -s tests -v
+      - name: Compiler, archiver et démarrer la copie extraite
+        run: python scripts/windows.py build
+      - name: Publier le ZIP portable
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: DJCam-Windows-x64.zip
+          archive: false
+          if-no-files-found: error

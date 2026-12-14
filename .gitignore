@@ -1,0 +1,11 @@
+.venv/
+.tools/
+__pycache__/
+*.py[cod]
+*.spec
+build/
+dist/
+*.log*
+DJCam-Windows-x64.zip
+.DS_Store
+.ruff_cache/
