@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import traceback
 from hashlib import sha256
 from importlib.metadata import distribution
 from pathlib import Path
@@ -72,7 +73,10 @@ def prepare():
 
 def collect_licenses():
     folder = PORTABLE / "licenses"
-    shutil.copyfile(Path(sys.base_prefix) / "LICENSE.txt", folder / "Python.txt")
+    python_license = Path(sys.base_prefix) / "LICENSE.txt"
+    if not python_license.is_file():
+        python_license = Path(os.__file__).parent / "LICENSE.txt"
+    shutil.copyfile(python_license, folder / "Python.txt")
     for name in ("PyInstaller", "PySide6-Essentials", "shiboken6"):
         package = distribution(name)
         for file in package.files:
@@ -139,7 +143,7 @@ def build():
         if not any(internal.rglob(name)):
             raise FileNotFoundError(name)
     archive = Path(
-        shutil.make_archive(str(ROOT / "DJCam-Windows-x64"), "zip", PORTABLE.parent, PORTABLE.name)
+        shutil.make_archive(str(ROOT / "DJCam-Windows-x64"), "zip", str(PORTABLE.parent), PORTABLE.name)
     )
     with tempfile.TemporaryDirectory(prefix="DJ Cam ") as tmp:
         with ZipFile(archive) as package:
@@ -148,7 +152,8 @@ def build():
         env = dict(os.environ)
         env.pop("DJCAM_TOOLS", None)
         env.pop("PYTHONPATH", None)
-        env["PATH"] = str(Path(env["SystemRoot"]) / "System32")
+        # os.environ ignore la casse sous Windows, contrairement à sa copie dict.
+        env["PATH"] = str(Path(os.environ["SYSTEMROOT"]) / "System32")
         for exe, arg in (
             ("tools/adb.exe", "version"),
             ("tools/scrcpy.exe", "--version"),
@@ -162,7 +167,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("step", choices=("prepare", "build"))
     args = parser.parse_args()
-    if args.step == "prepare":
-        prepare()
-    else:
-        build()
+    try:
+        if args.step == "prepare":
+            prepare()
+        else:
+            build()
+    except Exception as exc:
+        if os.environ.get("GITHUB_ACTIONS"):
+            line = traceback.extract_tb(exc.__traceback__)[-1].lineno
+            message = str(exc).replace("%", "%25").replace("\n", " ").replace("\r", " ")
+            print(f"::error title=Paquet Windows ({args.step})::{type(exc).__name__} ligne {line} — {message}")
+        raise
